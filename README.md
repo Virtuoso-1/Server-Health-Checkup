@@ -1,36 +1,41 @@
-# Title: Server-Health-Checkup
+# Title: Server-Health-Checkup-Script
 
 # 1. Project Overview  
-This project is a Bash script designed to check the health status of a server
+This project is a Bash script tat performs a basic health check on a Linux server. 
 
-The script:
-- Checks the CPU load.
-- Check the Memory usage.
-- Check for active services.
-- Check for the Disk usage. 
+The script checks:
+- CPU load.
+- Memory usage.
+- Status of critical services.
+- Disk usage.
+
+It provides quick insights into system performance and potential risks.
 
 # 2. Problem Statement
-Servers and computer systems stays up round the clock to provide services to the clients whenever they need them. It is expedient that the health of these servers are regurlary checked up to ensure availabilty. Without proper health checkup, this may lead to:
+Servers runs continously to provide services to clients. It is expedient that the health of these servers are regurlary checked to ensure availabilty. Without regular checkup, issues such as high disk usage, memory exhaustion can lead to:
 
 - System crashes 
 - Reduced system performance
+- Server downtime
 
 # 3. Solution Approach 
-To solve this problem, the script:
-- Use the `uptime` to get CPU load
-- Use the `free -h` to get the memory usage.
-- Use `grep` to chain commands.
-- Use `if` and `for loop` logic to determine actions.
+The script automates server health monitoring using standard Linux utilities:
+- Use  `uptime` to get CPU load average. 
+- Use `free -h` to get the memory usage.
+- Use `grep` and `tr` to process output.
+- Use `if` staetement to trigger alerts.
+- `for loop` logic to iterates through services.
 
 # 4. Script Breakdown
 `#!/bin/bash` <--- # This tells the Linux kernel to use Bash intepreter to execute the script.
 
-#### A. Echo some measages at the beginning og the script.
+#### A. Display Header
 ```
 echo "==========================" 
 echo "  SERVER HEALTH CHECK     "  
 echo "=========================="
 ```
+Improves the reradability of output.
 
 #### B. Check the CPU Load
 ```
@@ -39,9 +44,12 @@ uptime
 echo ""
 ```
 
-The `uptime` command to check for the number of hours the server has been active. 
+The `uptime` command check for
+- How long the system has been running
+- The number of users
+- Load averages  
 
-#### C. Check the Memory usage of the Server.  
+#### C. Memory Usage Check   
 ```
 echo "2. Memory Usage: "
 free -h  
@@ -56,9 +64,9 @@ echo "3. Disk Usage: "
 CURRENT_USAGE=$(df --output=pcent / | grep -v 'Use%' | tr -dc '0-9')
 ```
 
-`df --output=pcent /` command display the percentage of disk usage. 
+`df --output=pcent /` display the percentage of disk usage. 
 `grep -v 'Use%` filters out the headers containing 'Use%', leaving only the numeric percentage.
-`tr -dc '0-9'` removes all character except digits (0-9)
+`tr -dc '0-9'` extracts numeric value (0-9)
 
 #2. The logic 
 ```
@@ -71,7 +79,7 @@ fi
 echo ""
 ```
 
-The `if` statement above gives alert when the disk usage pass the specified limit.
+The `if` statement above gives alert when the disk usage pass the critical limit.
 
 #### E. Check for Active Services
 #List of services to check
@@ -91,7 +99,8 @@ done
 echo "======================="
 ``` 
 
-The loop above iterates over the element in the service list, check if the services are active, then echo corresponding messages based on their status.  
+- The loop above iterates over the element in the service list, check if the services are active, then echo corresponding messages based on their status.
+- `systemctl is-active --quiet` checks for the active service quietly. 
 
 
 # 5. How to Run
@@ -107,7 +116,7 @@ Automation is needed as we need to be informed about the health status of the se
 - Edit the crontab with `crontab -e`
 - paste this at the end ` 0 */3 * * * /path/to/the/script >> /path/to/the/log`
 
-The Cronjob automate the script and ensures we get the health status of the server every 3 hours. It also append the result of the each operation to a log file. 
+The Cronjob automate the script and ensures we get the health status of the server every 3 hours. It also append the output to a log file. 
 
 
 # 7. Sample Output 
@@ -134,9 +143,9 @@ Status: Healthy. Disk usage is at 1%.
 ```
 
 # 8. Lessons Learned 
-- How to use `grep` command to filter.
-- How to check for the activeness of services quitely.
-- How to use `tr -dc` command to delete characters that are not specified.
+- Parsing command outputs using  `grep` and `tr` .
+- Check for service status using `systemctl`
+- Using array in Bash. 
 
 
 # 9. Future Improvement 
