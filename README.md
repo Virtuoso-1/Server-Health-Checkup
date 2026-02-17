@@ -1,7 +1,7 @@
 # Title: Server-Health-Checkup-Script
 
 # 1. Project Overview  
-This project is a Bash script tat performs a basic health check on a Linux server. 
+This project is a Bash script that performs a basic health check on a Linux server. 
 
 The script checks:
 - CPU load.
